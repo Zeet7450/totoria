@@ -3,11 +3,10 @@
 import dynamic from 'next/dynamic';
 import { useMemo, useState } from 'react';
 import { CompartmentBars } from '@/components/CompartmentBars';
-import { CameraLinear, InfoCircleLinear, MapPointLinear, QrCodeLinear } from '@/components/icons';
+import { CameraLinear, MapPointLinear, QrCodeLinear } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input, Label } from '@/components/ui/input';
 import { estimateWalkMinutes, manhattanDistanceM } from '@/lib/geo';
 import { useLanguage } from '@/lib/i18n';
 import type { HubItem, TabKey, WargaPayload } from './types';
@@ -38,7 +37,6 @@ interface WargaHomeTabProps {
   onDropoffAtHub?: (hubId: string) => void;
   complianceInfo: ComplianceMeta;
   onChangeTab: (tab: TabKey) => void;
-  onReload: () => Promise<void>;
 }
 
 export function WargaHomeTab({
@@ -49,7 +47,6 @@ export function WargaHomeTab({
   onDropoffAtHub,
   complianceInfo,
   onChangeTab,
-  onReload,
 }: WargaHomeTabProps) {
   const { t } = useLanguage();
   const [gpsPos, setGpsPos] = useState<{ lat: number; lng: number } | null>(null);
@@ -99,132 +96,8 @@ export function WargaHomeTab({
     );
   }
 
-  // Inline household onboarding for new Google OAuth residents without a household record
-  const [kkNumber, setKkNumber] = useState('');
-  const [address, setAddress] = useState('');
-  const [rt, setRt] = useState('012');
-  const [rw, setRw] = useState('017');
-  const [savingHh, setSavingHh] = useState(false);
-  const [hhError, setHhError] = useState<string | null>(null);
-
-  async function handleCompleteHousehold(e: React.FormEvent) {
-    e.preventDefault();
-    setHhError(null);
-    setSavingHh(true);
-    try {
-      const res = await fetch('/api/warga/household', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          kkNumber,
-          address,
-          rt,
-          rw,
-          lat: -6.15261,
-          lng: 106.91085,
-        }),
-      });
-      const json = (await res.json()) as { error?: string };
-      if (!res.ok) {
-        setHhError(json.error ?? t('Gagal menyimpan data rumah.', 'Failed to save home details.'));
-        return;
-      }
-      await onReload();
-    } catch {
-      setHhError(t('Gagal terhubung ke server.', 'Unable to reach server.'));
-    } finally {
-      setSavingHh(false);
-    }
-  }
-
   return (
     <div className="space-y-4">
-      {!data.household ? (
-        <Card className="border-canal-border bg-canal-tint/40">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm">
-              {t('Lengkapi Data Rumah Anda', 'Complete Your Home Profile')}
-            </CardTitle>
-            <CardDescription>
-              {t(
-                'Nama dan email Google Anda sudah terisi otomatis. Lengkapi data rumah di bawah ini.',
-                'Your Google name and email are pre-filled. Complete your home details below.',
-              )}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="mb-3 rounded-control border border-border bg-surface px-3 py-2 text-xs">
-              <div className="font-semibold text-ink-primary">{data.user.name}</div>
-              <div className="font-mono text-[11px] text-ink-muted">{data.user.email}</div>
-            </div>
-            <form onSubmit={handleCompleteHousehold} className="space-y-3">
-              {hhError ? (
-                <div
-                  role="alert"
-                  className="flex items-start gap-2 rounded-control border border-ingub-b3-border bg-ingub-b3-tint p-2.5 text-xs text-ingub-b3"
-                >
-                  <InfoCircleLinear size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
-                  <span>{hhError}</span>
-                </div>
-              ) : null}
-              <div className="space-y-1">
-                <Label htmlFor="onb-kk">{t('Nomor Kartu Keluarga (KK)', 'Family Card (KK)')}</Label>
-                <Input
-                  id="onb-kk"
-                  required
-                  inputMode="numeric"
-                  className="font-mono tabular-nums"
-                  placeholder="3172060101900009"
-                  value={kkNumber}
-                  onChange={(e) => setKkNumber(e.target.value.replace(/\D/g, ''))}
-                />
-              </div>
-              <div className="space-y-1">
-                <Label htmlFor="onb-addr">{t('Alamat Lengkap', 'Full Address')}</Label>
-                <Input
-                  id="onb-addr"
-                  required
-                  placeholder={t('Contoh: Jl. Mawar Blok B No. 8', 'Example: Jl. Mawar Block B No. 8')}
-                  value={address}
-                  onChange={(e) => setAddress(e.target.value)}
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-2.5">
-                <div className="space-y-1">
-                  <Label htmlFor="onb-rt">RT</Label>
-                  <Input
-                    id="onb-rt"
-                    required
-                    inputMode="numeric"
-                    maxLength={3}
-                    className="font-mono tabular-nums"
-                    value={rt}
-                    onChange={(e) => setRt(e.target.value.replace(/\D/g, ''))}
-                  />
-                </div>
-                <div className="space-y-1">
-                  <Label htmlFor="onb-rw">RW</Label>
-                  <Input
-                    id="onb-rw"
-                    required
-                    inputMode="numeric"
-                    maxLength={3}
-                    className="font-mono tabular-nums"
-                    value={rw}
-                    onChange={(e) => setRw(e.target.value.replace(/\D/g, ''))}
-                  />
-                </div>
-              </div>
-              <Button type="submit" size="mobile" className="w-full" disabled={savingHh}>
-                {savingHh
-                  ? t('Menyimpan...', 'Saving...')
-                  : t('Simpan Data Rumah', 'Save Home Details')}
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
-      ) : null}
-
       <Card id="tour-compliance">
         <CardHeader className="pb-2">
           <div className="flex flex-wrap items-center justify-between gap-2">

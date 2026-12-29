@@ -19,6 +19,7 @@ import {
 import { CompartmentBars, type CompartmentData } from '@/components/CompartmentBars';
 import { WargaDepositTab } from '@/components/warga/WargaDepositTab';
 import { WargaHomeTab } from '@/components/warga/WargaHomeTab';
+import { WargaHouseholdOnboarding } from '@/components/warga/WargaHouseholdOnboarding';
 import { WargaOrganicTab } from '@/components/warga/WargaOrganicTab';
 import { WargaProfileTab } from '@/components/warga/WargaProfileTab';
 import { WargaTourAutoStart, startWargaTour } from '@/components/warga/WargaTour';
@@ -84,7 +85,10 @@ export default function WargaPage() {
     void loadData();
   }, [loadData]);
 
+  const hasHousehold = Boolean(data?.household);
+
   useEffect(() => {
+    if (!hasHousehold) return;
     const es = new EventSource('/api/stream');
     es.onopen = () => setSseOnline(true);
     es.onerror = () => setSseOnline(false);
@@ -139,7 +143,7 @@ export default function WargaPage() {
       es.close();
       setSseOnline(false);
     };
-  }, [loadData]);
+  }, [hasHousehold, loadData]);
 
   const nearestHubObj = data?.hubs.find((h) => h.id === data.nearestHub?.id) ?? data?.hubs[0];
   const stateKey = data?.household?.complianceState ?? 'PATUH';
@@ -218,6 +222,10 @@ export default function WargaPage() {
       ),
     },
   };
+
+  if (!loading && data && !data.household) {
+    return <WargaHouseholdOnboarding user={data.user} onCompleted={loadData} />;
+  }
 
   return (
     <div className="min-h-screen bg-canvas pb-28 md:pb-8">
@@ -422,7 +430,6 @@ export default function WargaPage() {
                     }}
                     complianceInfo={complianceInfo}
                     onChangeTab={setTab}
-                    onReload={loadData}
                   />
                 ) : null}
 
@@ -595,7 +602,7 @@ export default function WargaPage() {
       </main>
 
       {/* Auto-start driver.js tour once for first-time residents */}
-      <WargaTourAutoStart ready={!loading && Boolean(data) && tab === 'beranda'} lang={lang} />
+      <WargaTourAutoStart ready={!loading && hasHousehold && tab === 'beranda'} lang={lang} />
 
       {/* Fixed Bottom Navigation (< 768px, exactly 4 tabs, min 64px height + safe area) */}
       <nav
