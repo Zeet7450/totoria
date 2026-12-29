@@ -22,9 +22,15 @@ export async function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
+  const secureCookie =
+    req.cookies.has('__Secure-authjs.session-token') ||
+    req.nextUrl.protocol === 'https:' ||
+    req.headers.get('x-forwarded-proto')?.split(',')[0]?.trim() === 'https';
+
   const token = await getToken({
     req,
     secret: process.env.AUTH_SECRET,
+    secureCookie,
   });
 
   if (!token) {
