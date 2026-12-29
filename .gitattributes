@@ -1,0 +1,8 @@
+# Kunci line endings LF agar sinkronisasi Git antara Windows dan Debian Linux tidak pernah bentrok
+* text=auto eol=lf
+*.sh text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.prisma text eol=lf

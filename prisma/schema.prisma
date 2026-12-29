@@ -1,0 +1,204 @@
+// Skema Database Relasional Totoria
+// Default: PostgreSQL (Neon). Gunakan DATABASE_URL (pooled) dan DIRECT_URL (direct).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String
+  email         String    @unique
+  avatarUrl     String?
+  passwordHash  String?
+  googleId      String?   @unique
+  role          String    @default("WARGA") // WARGA | RT | TRUK
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  household      Household?
+  deposits       DepositLog[]
+  organicProofs  OrganicProof[]
+  truckRuns      TruckRun[]
+  profileChanges ProfileChangeLog[]
+}
+
+model VerificationCode {
+  id        String   @id @default(cuid())
+  email     String
+  purpose   String   @default("REGISTER") // REGISTER | PROFILE_UPDATE
+  code      String
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([email, purpose, createdAt])
+}
+
+model ProfileChangeLog {
+  id         String   @id @default(cuid())
+  userId     String
+  oldName    String
+  newName    String
+  oldAddress String?
+  newAddress String?
+  oldRt      String?
+  newRt      String?
+  oldRw      String?
+  newRw      String?
+  verifiedBy String   @default("EMAIL_OTP")
+  createdAt  DateTime @default(now())
+
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([newRw, createdAt])
+  @@index([userId, createdAt])
+}
+
+model Household {
+  id              String    @id @default(cuid())
+  userId          String    @unique
+  kkNumber        String    @unique
+  address         String
+  rt              String
+  rw              String
+  lat             Float
+  lng             Float
+  canalSide       String    // utara | selatan (Sekat Kali Betik)
+  complianceState String    @default("PATUH") // PATUH | SP1 | REVIEW_RT | DENDA_100K | DENDA_200K | IZIN_BEPERGIAN
+  travelUntil     DateTime?
+  travelNote      String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cases           ComplianceCase[]
+
+  @@index([rt, rw])
+  @@index([complianceState])
+}
+
+model MicroHub {
+  id           String           @id // H1 .. H24
+  name         String
+  complexName  String           @default("Kelapa Nias")
+  canalSide    String           // utara | selatan
+  lat          Float
+  lng          Float
+  isActive     Boolean          @default(true)
+  createdAt    DateTime         @default(now())
+
+  compartments HubCompartment[]
+  deposits     DepositLog[]
+  telemetry    TelemetryEvent[]
+
+  @@index([complexName])
+}
+
+model HubCompartment {
+  id              String   @id @default(cuid())
+  hubId           String
+  category        String   // ORGANIK | ANORGANIK | B3 | RESIDU (Ingub DKI No. 5/2026)
+  fillPercent     Int      @default(0)
+  weightGram      Int      @default(0)
+  organicAgeHours Int      @default(0)
+  lastEmptiedAt   DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  hub             MicroHub @relation(fields: [hubId], references: [id], onDelete: Cascade)
+
+  @@unique([hubId, category])
+  @@index([fillPercent])
+}
+
+model DepositLog {
+  id         String   @id @default(cuid())
+  userId     String
+  hubId      String
+  category   String   // ORGANIK | ANORGANIK | B3 | RESIDU
+  weightGram Int
+  qrNonce    String?
+  createdAt  DateTime @default(now())
+
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  hub        MicroHub @relation(fields: [hubId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([hubId, createdAt])
+}
+
+model OrganicProof {
+  id           String    @id @default(cuid())
+  userId       String
+  imageUrl     String
+  sha256Hash   String    @unique
+  method       String    // KOMPOSTER | BIOPORI | MAGGOT
+  lat          Float
+  lng          Float
+  insideFence  Boolean   @default(true)
+  aiLabel      String?   // Opsional Vision AI: ORGANIK_VALID | PERLU_AUDIT
+  aiConfidence Float?
+  rtStatus     String    @default("PENDING_RT") // PENDING_RT | APPROVED | REJECTED
+  rtNote       String?
+  reviewedBy   String?
+  reviewedAt   DateTime?
+  createdAt    DateTime  @default(now())
+
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([rtStatus])
+}
+
+model ComplianceCase {
+  id          String    @id @default(cuid())
+  householdId String
+  stage       String    // SP1 | REVIEW_RT | DENDA_100K | DENDA_200K | RESOLVED
+  fineAmount  Int       @default(0)
+  reason      String
+  approvedBy  String?
+  note        String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  household   Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+
+  @@index([householdId, stage])
+}
+
+model TelemetryEvent {
+  id              String   @id @default(cuid())
+  hubId           String
+  category        String
+  fillPercent     Int
+  weightGram      Int
+  organicAgeHours Int      @default(0)
+  source          String   @default("SIMULATOR") // SIMULATOR | ESP32
+  createdAt       DateTime @default(now())
+
+  hub             MicroHub @relation(fields: [hubId], references: [id], onDelete: Cascade)
+
+  @@index([hubId, createdAt])
+}
+
+model TruckRun {
+  id             String   @id @default(cuid())
+  driverId       String
+  status         String   @default("IDLE") // IDLE | RUNNING | COMPLETED
+  currentLat     Float    @default(-6.154653)
+  currentLng     Float    @default(106.911133)
+  speedKmh       Int      @default(25)
+  baselineDistM  Int      @default(0)
+  dynamicDistM   Int      @default(0)
+  stopsJson      String   @default("[]")
+  updatedAt      DateTime @updatedAt
+  createdAt      DateTime @default(now())
+
+  driver         User     @relation(fields: [driverId], references: [id], onDelete: Cascade)
+}

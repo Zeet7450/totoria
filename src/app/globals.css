@@ -1,0 +1,241 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Surfaces & Text (Technical Civic Utility) */
+  --bg-canvas: #f7f7f5;
+  --bg-canvas-rgb: 247 247 245;
+  --bg-surface: #ffffff;
+  --bg-surface-rgb: 255 255 255;
+  --bg-subtle: #f1f5f9;
+  --bg-subtle-rgb: 241 245 249;
+  --border-default: #e2e6e2;
+  --border-default-rgb: 226 230 226;
+  --border-strong: #cbd5e1;
+  --border-strong-rgb: 203 213 225;
+  --text-primary: #0f172a;
+  --text-primary-rgb: 15 23 42;
+  --text-secondary: #475569;
+  --text-secondary-rgb: 71 85 105;
+  --text-muted: #64748b;
+  --text-muted-rgb: 100 116 139;
+
+  /* Ingub DKI Jakarta No. 5/2026 Semantic Categories */
+  --ingub-organik: #15803d;
+  --ingub-organik-rgb: 21 128 61;
+  --ingub-organik-tint: #f0fdf4;
+  --ingub-organik-tint-rgb: 240 253 244;
+  --ingub-organik-border: #bbf7d0;
+  --ingub-organik-border-rgb: 187 247 208;
+  --ingub-organik-hover: #166534;
+  --ingub-organik-hover-rgb: 22 101 52;
+
+  --ingub-anorganik: #ca8a04;
+  --ingub-anorganik-rgb: 202 138 4;
+  --ingub-anorganik-tint: #fefce8;
+  --ingub-anorganik-tint-rgb: 254 252 232;
+  --ingub-anorganik-border: #fef08a;
+  --ingub-anorganik-border-rgb: 254 240 138;
+  --ingub-anorganik-ink: #854d0e;
+  --ingub-anorganik-ink-rgb: 133 77 14;
+
+  --ingub-b3: #b91c1c;
+  --ingub-b3-rgb: 185 28 28;
+  --ingub-b3-tint: #fef2f2;
+  --ingub-b3-tint-rgb: 254 242 242;
+  --ingub-b3-border: #fecaca;
+  --ingub-b3-border-rgb: 254 202 202;
+  --ingub-b3-hover: #991b1b;
+  --ingub-b3-hover-rgb: 153 27 27;
+
+  --ingub-residu: #475569;
+  --ingub-residu-rgb: 71 85 105;
+  --ingub-residu-tint: #f8fafc;
+  --ingub-residu-tint-rgb: 248 250 252;
+  --ingub-residu-border: #cbd5e1;
+  --ingub-residu-border-rgb: 203 213 225;
+
+  /* Kali Betik Canal & Polygon Boundary */
+  --canal-blue: #0369a1;
+  --canal-blue-rgb: 3 105 161;
+  --canal-blue-tint: #f0f9ff;
+  --canal-blue-tint-rgb: 240 249 255;
+  --canal-blue-border: #bae6fd;
+  --canal-blue-border-rgb: 186 230 253;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-heading), system-ui, sans-serif;
+  letter-spacing: -0.025em;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Hardware-precision range slider with full 44px touch target height */
+input[type='range'].totoria-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 44px;
+  background: transparent;
+  outline: none;
+}
+
+input[type='range'].totoria-range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--range-track, #e2e6e2);
+}
+
+input[type='range'].totoria-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -8px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 2px solid var(--range-accent, #15803d);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
+  cursor: pointer;
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 150ms ease;
+}
+
+input[type='range'].totoria-range::-webkit-slider-thumb:hover {
+  transform: scale(1.08);
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.22);
+}
+
+input[type='range'].totoria-range::-moz-range-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--range-track, #e2e6e2);
+}
+
+input[type='range'].totoria-range::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 2px solid var(--range-accent, #15803d);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
+  cursor: pointer;
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 150ms ease;
+}
+
+input[type='range'].totoria-range::-moz-range-thumb:hover {
+  transform: scale(1.08);
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.22);
+}
+
+input[type='range'].totoria-range:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.28);
+}
+
+input[type='range'].totoria-range:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.28);
+}
+
+@keyframes totoria-route-dash {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+.totoria-route-flow {
+  stroke-dasharray: 6 8;
+  animation: totoria-route-dash 1.8s linear infinite;
+  animation-play-state: paused;
+}
+
+.totoria-route-flow[data-in-view='true'] {
+  animation-play-state: running;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .totoria-route-flow {
+    animation: none;
+  }
+  .animate-pulse {
+    animation: none;
+  }
+  input[type='range'].totoria-range::-webkit-slider-thumb,
+  input[type='range'].totoria-range::-moz-range-thumb,
+  input[type='range'].totoria-range::-webkit-slider-thumb:hover,
+  input[type='range'].totoria-range::-moz-range-thumb:hover {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* driver.js theme aligned with Technical Civic Utility tokens */
+.driver-popover.totoria-driver-popover {
+  background-color: #ffffff;
+  color: #0f172a;
+  border: 1px solid #e2e6e2;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.12);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  padding: 16px;
+}
+
+.driver-popover.totoria-driver-popover .driver-popover-title {
+  font-family: var(--font-heading), system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.driver-popover.totoria-driver-popover .driver-popover-description {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #475569;
+  margin-top: 6px;
+}
+
+.driver-popover.totoria-driver-popover .driver-popover-footer {
+  margin-top: 14px;
+}
+
+.driver-popover.totoria-driver-popover .driver-popover-next-btn,
+.driver-popover.totoria-driver-popover .driver-popover-prev-btn {
+  text-shadow: none;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 12px;
+  min-height: 36px;
+}
+
+.driver-popover.totoria-driver-popover .driver-popover-next-btn {
+  background-color: #15803d;
+  color: #ffffff;
+  border: 1px solid #15803d;
+}
+
+.driver-popover.totoria-driver-popover .driver-popover-next-btn:hover {
+  background-color: #166534;
+}
+
+.driver-popover.totoria-driver-popover .driver-popover-prev-btn {
+  background-color: #ffffff;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+}
